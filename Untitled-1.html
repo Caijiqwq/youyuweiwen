@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有语为文 - 汉语美词探索</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "STKaiti", "KaiTi", "SimSun", serif;
+            background-color: #f8f4e9;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+            cursor: pointer;
+        }
+        
+        /* 启动页样式 */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8f4e9 0%, #e8e4d9 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .splash-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+        
+        .logo-container {
+            text-align: center;
+            transition: transform 0.5s ease;
+        }
+        
+        .logo {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #8c2c23;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+            transition: transform 0.5s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .logo:hover {
+            transform: scale(1.1);
+        }
+        
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #8c2c23, transparent);
+        }
+        
+        .splash-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+        
+        /* 主体内容样式 */
+        .main-content {
+            display: none;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(140, 44, 35, 0.2);
+        }
+        
+        .site-title {
+            font-size: 2.5rem;
+            color: #8c2c23;
+            margin-bottom: 0.5rem;
+        }
+        
+        .word-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 3rem;
+            min-height: 500px;
+        }
+        
+        .word-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 2rem;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .word-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, #8c2c23, #d4a096);
+        }
+        
+        .word {
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .pinyin {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #8c2c23;
+            font-style: italic;
+            letter-spacing: 0.2em;
+        }
+        
+        .meaning {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+        
+        .example {
+            font-size: 1rem;
+            color: #666;
+            font-style: italic;
+            border-left: 3px solid #d4a096;
+            padding-left: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .image-container {
+            width: 100%;
+            max-width: 800px;
+            height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s ease;
+        }
+        
+        .word-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .word-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .refresh-hint {
+            text-align: center;
+            color: #888;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(140, 44, 35, 0.2);
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* 水墨装饰元素 */
+        .ink-splash {
+            position: absolute;
+            opacity: 0.03;
+            z-index: -1;
+        }
+        
+        .ink-1 {
+            top: 10%;
+            left: 5%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #333 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .ink-2 {
+            bottom: 10%;
+            right: 5%;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #333 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3.5rem;
+            }
+            
+            .word {
+                font-size: 2.5rem;
+            }
+            
+            .word-card {
+                padding: 1.5rem;
+            }
+            
+            .image-container {
+                height: 200px;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- 启动页 -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="logo-container">
+            <div class="logo">有语为文</div>
+            <div class="splash-subtitle">那些常说或常听，却被忽略的词美</div>
+        </div>
+        
+        <!-- 水墨装饰 -->
+        <div class="ink-splash ink-1"></div>
+        <div class="ink-splash ink-2"></div>
+    </div>
+    
+    <!-- 主体内容 -->
+    <div class="main-content" id="mainContent">
+        <div class="header">
+            <h1 class="site-title">有语为文</h1>
+        </div>
+        
+        <div class="word-display">
+            <div class="word-card">
+                <div class="word" id="word">欢喜</div>
+                <div class="pinyin" id="pinyin">huān xǐ</div>
+                <div class="meaning" id="meaning">吴语中，高兴不叫高兴，要叫"欢喜"。</div>
+                <div class="example" id="example">见你心欢喜。</div>
+            </div>
+            
+            <div class="image-container">
+                <img class="word-image" id="wordImage" src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="与词语相关的图片">
+            </div>
+        </div>
+        
+        <div class="refresh-hint">点击页面任意位置，发现下一个美词</div>
+        
+        <div class="footer">
+          
+        </div>
+        
+        <!-- 水墨装饰 -->
+        <div class="ink-splash ink-1"></div>
+        <div class="ink-splash ink-2"></div>
+    </div>
+
+    <script>
+        // 美词数据
+        const beautifulWords = [
+            {
+                word: "欢喜",
+                pinyin: "huān xǐ",
+                meaning: "吴语中，高兴不叫高兴，要叫'欢喜'。",
+                example: "见你心欢喜。",
+                image: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "滴星",
+                pinyin: "dī xīng",
+                meaning: "河南话里，很小的雨，就叫滴星，取意星星雨。",
+                example: "小儿（xiǎo ér），外头滴星了，把衣服收一下。",
+                image: "https://images.unsplash.com/photo-1433863448220-78aaa064ff47?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "落花生",
+                pinyin: "luò huā shēng",
+                meaning: "不是落/花生，而是落花/生。花落，'花生'生。",
+                example: "地里的花生。",
+                image: "https://images.unsplash.com/photo-1570194065650-d99fb4bedd83?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "归一",
+                pinyin: "guī yī",
+                meaning: "收拾后，房间、衣物整整齐齐，若万物归一。",
+                example: "瞧这(zhuō)归一了。",
+                image: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "过去",
+                pinyin: "guò qù",
+                meaning: "细品，它不止指时间，更是那些经过的，离我们远去的东西。",
+                example: "那都（是）过去啦~。",
+                image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "结束",
+                pinyin: "jié shù",
+                meaning: "几束线向前绵延，最终打成一个结，便是停下、终止。",
+                example: "芜湖，终于结束了！",
+                image: "https://images.unsplash.com/photo-1507925921958-8a62f3d1a50d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "落苏",
+                pinyin: "luò sū",
+                meaning: "吴语中对茄子的雅称。这个名字源于古语，传说因五代十国时吴越国的国君钱镠，其子为'跛子'，与'茄子'谐音，为避讳故取名'落苏'，意为'跌落的流苏'。",
+                example: "江南人家常做油焖落苏，味道鲜美。",
+                image: "https://images.unsplash.com/photo-1594282487580-8a515a6cc4c1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "知道",
+                pinyin: "知道",
+                meaning: "拆开来看，知晓道理，知道",
+                example: "我知道。",
+                image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                word: "疼粜",
+                pinyin: "téng tiào",
+                meaning: "闽南语词汇，意思是心疼、舍不得。它的本意是'心疼地卖粮食'。对于农耕民族来说，卖掉口粮是万不得已的事，这个词精准地抓住了那种深入骨髓的、带有生存焦虑的'舍不得'。",
+                example: "看着自己辛苦种的粮食要卖掉，他真是疼粜得很。",
+                image: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        // DOM元素
+        const splashScreen = document.getElementById('splashScreen');
+        const mainContent = document.getElementById('mainContent');
+        const wordElement = document.getElementById('word');
+        const pinyinElement = document.getElementById('pinyin');
+        const meaningElement = document.getElementById('meaning');
+        const exampleElement = document.getElementById('example');
+        const wordImage = document.getElementById('wordImage');
+
+        // 当前显示的词语索引
+        let currentIndex = 0;
+
+        // 进入主内容
+        splashScreen.addEventListener('click', () => {
+            splashScreen.classList.add('fade-out');
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                // 添加淡入效果
+                setTimeout(() => {
+                    mainContent.classList.add('fade-in');
+                }, 100);
+            }, 1000);
+        });
+
+        // 显示下一个词语
+        function showNextWord() {
+            currentIndex = (currentIndex + 1) % beautifulWords.length;
+            const currentWord = beautifulWords[currentIndex];
+            
+            // 添加淡出效果
+            wordElement.style.opacity = 0;
+            pinyinElement.style.opacity = 0;
+            meaningElement.style.opacity = 0;
+            exampleElement.style.opacity = 0;
+            wordImage.style.opacity = 0;
+            
+            setTimeout(() => {
+                wordElement.textContent = currentWord.word;
+                pinyinElement.textContent = currentWord.pinyin;
+                meaningElement.textContent = currentWord.meaning;
+                exampleElement.textContent = currentWord.example;
+                wordImage.src = currentWord.image;
+                wordImage.alt = `与词语"${currentWord.word}"相关的图片`;
+                
+                // 添加淡入效果
+                wordElement.style.opacity = 1;
+                pinyinElement.style.opacity = 1;
+                meaningElement.style.opacity = 1;
+                exampleElement.style.opacity = 1;
+                wordImage.style.opacity = 1;
+            }, 300);
+        }
+
+        // 点击页面切换词语
+        document.addEventListener('click', (e) => {
+            // 确保不是点击启动页
+            if (splashScreen.style.display !== 'none') {
+                splashScreen.click();
+            } else {
+                showNextWord();
+            }
+        });
+
+        // 初始加载
+        window.addEventListener('load', () => {
+            // 可以添加一些初始化操作
+        });
+    </script>
+</body>
+</html>
